@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Personal Finance Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>💎 FinWise</h2>
+    <p class="tagline">SMART MONEY MANAGER</p>
+    <nav>
+      <a href="#dashboard">▦ Dashboard</a>
+      <a href="#transactions">↕ Transactions</a>
+      <a href="#budgets">◉ Budgets</a>
+      <a href="#savings">🎯 Savings Goals</a>
+      <a href="#subscriptions">🔔 Subscriptions</a>
+      <a href="#insights">✧ Smart Insights</a>
+    </nav>
+    <button id="themeBtn" class="theme-btn">🌙 Toggle Theme</button>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">PERSONAL FINANCE OVERVIEW</p>
+        <h1>Money Dashboard</h1>
+        <p class="muted" id="today"></p>
+      </div>
+      <button class="primary" onclick="openTransactionForm()">+ Add Transaction</button>
+    </header>
+
+    <section id="dashboard">
+      <div class="cards">
+        <article class="stat income">
+          <span>Total Income</span>
+          <h2 id="incomeTotal">₹0</h2>
+          <small>Money received</small>
+        </article>
+        <article class="stat expense">
+          <span>Total Expenses</span>
+          <h2 id="expenseTotal">₹0</h2>
+          <small>Money spent</small>
+        </article>
+        <article class="stat balance">
+          <span>Available Balance</span>
+          <h2 id="balanceTotal">₹0</h2>
+          <small>Income minus expenses</small>
+        </article>
+        <article class="stat savings">
+          <span>Savings Rate</span>
+          <h2 id="savingsRate">0%</h2>
+          <small>Percentage of income saved</small>
+        </article>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">CASH FLOW</p><h3>Income vs Expenses</h3></div>
+        </div>
+        <canvas id="flowChart"></canvas>
+      </article>
+      <article class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SPENDING BREAKDOWN</p><h3>Where money goes</h3></div>
+        </div>
+        <canvas id="categoryChart"></canvas>
+      </article>
+    </section>
+
+    <section id="transactions" class="panel section">
+      <div class="panel-heading">
+        <div><p class="eyebrow">YOUR MONEY ACTIVITY</p><h3>Recent Transactions</h3></div>
+        <button class="secondary" id="exportBtn">↓ Export CSV</button>
+      </div>
+      <div class="filters">
+        <input id="searchInput" placeholder="Search transactions...">
+        <select id="typeFilter">
+          <option value="all">All types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th>AMOUNT</th><th>ACTION</th></tr></thead>
+          <tbody id="transactionList"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <article id="budgets" class="panel section">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SPENDING CONTROL</p><h3>Monthly Budgets</h3></div>
+        </div>
+        <form id="budgetForm" class="inline-form">
+          <input id="budgetCategory" placeholder="Category" required>
+          <input id="budgetLimit" type="number" min="1" placeholder="Limit ₹" required>
+          <button class="primary" type="submit">Set</button>
+        </form>
+        <div id="budgetList"></div>
+      </article>
+
+      <article id="savings" class="panel section">
+        <div class="panel-heading">
+          <div><p class="eyebrow">FUTURE PLANS</p><h3>Savings Goals</h3></div>
+        </div>
+        <form id="goalForm" class="stack-form">
+          <input id="goalName" placeholder="Goal name (e.g. New laptop)" required>
+          <div class="inline-form">
+            <input id="goalTarget" type="number" min="1" placeholder="Target ₹" required>
+            <input id="goalCurrent" type="number" min="0" placeholder="Saved ₹" required>
+          </div>
+          <button class="primary" type="submit">Add Goal</button>
+        </form>
+        <div id="goalList"></div>
+      </article>
+    </section>
+
+    <section id="subscriptions" class="panel section">
+      <div class="panel-heading">
+        <div><p class="eyebrow">RECURRING PAYMENTS</p><h3>Subscription Tracker</h3></div>
+      </div>
+      <form id="subscriptionForm" class="inline-form subscription-form">
+        <input id="subName" placeholder="Service name" required>
+        <input id="subAmount" type="number" min="1" placeholder="Amount ₹" required>
+        <input id="subDate" type="date" required>
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <div id="subscriptionList"></div>
+    </section>
+
+    <section id="insights" class="panel section">
+      <div class="panel-heading">
+        <div><p class="eyebrow">YOUR FINANCIAL WELLNESS</p><h3>Smart Money Insights</h3></div>
+        <span class="score" id="healthScore">0/100</span>
+      </div>
+      <div class="score-track"><div id="scoreBar"></div></div>
+      <p id="healthMessage" class="muted"></p>
+      <div id="insightList" class="insights"></div>
+    </section>
+
+    <footer>FINWISE · MAKE EVERY RUPEE COUNT</footer>
+  </main>
+
+  <dialog id="transactionDialog">
+    <form id="transactionForm">
+      <div class="dialog-heading">
+        <h3 id="formTitle">Add Transaction</h3>
+        <button type="button" class="close" id="closeDialog">×</button>
+      </div>
+      <label>Description<input id="description" required maxlength="60" placeholder="e.g. Monthly salary"></label>
+      <label>Amount (₹)<input id="amount" type="number" min="0.01" step="0.01" required></label>
+      <label>Type
+        <select id="transactionType"><option value="income">Income</option><option value="expense">Expense</option></select>
+      </label>
+      <label>Category
+        <select id="category" required>
+          <option>Salary</option><option>Business</option><option>Food</option>
+          <option>Travel</option><option>Shopping</option><option>Bills</option>
+          <option>Education</option><option>Health</option><option>Entertainment</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Date<input id="transactionDate" type="date" required></label>
+      <button class="primary full" type="submit">Save Transaction</button>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
